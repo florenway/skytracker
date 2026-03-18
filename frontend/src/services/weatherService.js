@@ -16,6 +16,23 @@ export async function getWeatherByCoords(lat, lon) {
   });
 }
 
+// 👇 НОВЫЙ МЕТОД ДЛЯ ONE CALL API
+export async function getOneCallData(lat, lon, units = 'metric') {
+  try {
+    const response = await api.get('/onecall', {
+      params: { 
+        lat, 
+        lon,
+        units: units === 'celsius' ? 'metric' : 'imperial'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('One Call API error:', error);
+    return null;
+  }
+}
+
 export async function searchCities(query) {
   if (!query || !query.trim()) return [];
 
@@ -27,4 +44,3 @@ export async function searchCities(query) {
 export async function getLocationByIp() {
   return api.get('/ip-location');
 }
-

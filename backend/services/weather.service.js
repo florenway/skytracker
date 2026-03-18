@@ -6,6 +6,7 @@ dotenv.config();
 const API_KEY = process.env.OPENWEATHER_API_KEY;
 const BASE_URL = process.env.OPENWEATHER_API_URL;
 const GEO_BASE_URL = 'https://api.openweathermap.org';
+const ONE_CALL_URL = 'https://api.openweathermap.org/data/3.0/onecall';
 
 class WeatherService {
   async getCurrentWeather(city = 'London') {
@@ -61,6 +62,27 @@ class WeatherService {
     }
   }
 
+  // 👇 НОВЫЙ МЕТОД ДЛЯ ONE CALL API
+  async getOneCallData(lat, lon, units = 'metric') {
+    try {
+      const response = await axios.get(ONE_CALL_URL, {
+        params: {
+          lat,
+          lon,
+          appid: API_KEY,
+          units,
+          lang: 'ru',
+          exclude: 'minutely,alerts', // Исключаем ненужные данные для экономии запросов
+        },
+      });
+
+      return this.formatOneCallData(response.data, units);
+    } catch (error) {
+      console.error('One Call API error:', error.response?.data || error.message);
+      throw this.handleError(error);
+    }
+  }
+
   async searchCities(query) {
     try {
       const response = await axios.get(`${GEO_BASE_URL}/geo/1.0/direct`, {
@@ -99,6 +121,91 @@ class WeatherService {
     } catch (error) {
       throw this.handleError(error);
     }
+  }
+
+  // 👇 НОВЫЙ МЕТОД ФОРМАТИРОВАНИЯ ДЛЯ ONE CALL API
+  formatOneCallData(data, units = 'metric') {
+    const tempUnit = units === 'metric' ? '°C' : '°F';
+    
+    return {
+      lat: data.lat,
+      lon: data.lon,
+      timezone: data.timezone,
+      current: data.current ? {
+        dt: data.current.dt,
+        sunrise: data.current.sunrise,
+        sunset: data.current.sunset,
+        temp: Math.round(data.current.temp),
+        feels_like: Math.round(data.current.feels_like),
+        pressure: data.current.pressure,
+        humidity: data.current.humidity,
+        uvi: data.current.uvi,
+        clouds: data.current.clouds,
+        visibility: data.current.visibility,
+        wind_speed: data.current.wind_speed,
+        wind_deg: data.current.wind_deg,
+        weather: {
+          main: data.current.weather[0].main,
+          description: data.current.weather[0].description,
+          icon: data.current.weather[0].icon,
+          id: data.current.weather[0].id,
+        },
+      } : null,
+      hourly: data.hourly ? data.hourly.slice(0, 48).map(hour => ({
+        dt: hour.dt,
+        temp: Math.round(hour.temp),
+        feels_like: Math.round(hour.feels_like),
+        pressure: hour.pressure,
+        humidity: hour.humidity,
+        uvi: hour.uvi,
+        clouds: hour.clouds,
+        visibility: hour.visibility,
+        wind_speed: hour.wind_speed,
+        wind_deg: hour.wind_deg,
+        pop: hour.pop ? Math.round(hour.pop * 100) : 0,
+        weather: {
+          main: hour.weather[0].main,
+          description: hour.weather[0].description,
+          icon: hour.weather[0].icon,
+          id: hour.weather[0].id,
+        },
+      })) : [],
+      daily: data.daily ? data.daily.slice(0, 8).map(day => ({
+        dt: day.dt,
+        sunrise: day.sunrise,
+        sunset: day.sunset,
+        moonrise: day.moonrise,
+        moonset: day.moonset,
+        moon_phase: day.moon_phase,
+        temp: {
+          day: Math.round(day.temp.day),
+          min: Math.round(day.temp.min),
+          max: Math.round(day.temp.max),
+          night: Math.round(day.temp.night),
+          eve: Math.round(day.temp.eve),
+          morn: Math.round(day.temp.morn),
+        },
+        feels_like: {
+          day: Math.round(day.feels_like.day),
+          night: Math.round(day.feels_like.night),
+          eve: Math.round(day.feels_like.eve),
+          morn: Math.round(day.feels_like.morn),
+        },
+        pressure: day.pressure,
+        humidity: day.humidity,
+        wind_speed: day.wind_speed,
+        wind_deg: day.wind_deg,
+        weather: {
+          main: day.weather[0].main,
+          description: day.weather[0].description,
+          icon: day.weather[0].icon,
+          id: day.weather[0].id,
+        },
+        clouds: day.clouds,
+        pop: day.pop ? Math.round(day.pop * 100) : 0,
+        uvi: day.uvi,
+      })) : [],
+    };
   }
 
   formatCurrentWeather(data) {
@@ -176,4 +283,3 @@ class WeatherService {
 }
 
 export default new WeatherService();
-

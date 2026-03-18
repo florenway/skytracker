@@ -1,4 +1,4 @@
-const API_BASE_URL = '/api';
+const API_BASE_URL = 'http://localhost:5000/api';
 
 async function handleResponse(response) {
   let payload;
@@ -36,6 +36,8 @@ export const api = {
       });
     }
 
+    console.log('Fetching:', url.toString());
+
     const response = await fetch(url.toString(), {
       method: 'GET',
       headers: {
@@ -46,4 +48,3 @@ export const api = {
     return handleResponse(response);
   },
 };
-

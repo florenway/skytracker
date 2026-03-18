@@ -26,7 +26,7 @@ app.use(loggerMiddleware);
 app.use(rateLimiter);
 
 // Routes
-app.use('/api', weatherRoutes);
+app.use('/api/weather', weatherRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

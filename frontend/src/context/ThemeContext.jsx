@@ -13,8 +13,8 @@ function getInitialTheme() {
     // ignore
   }
 
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  return prefersDark ? 'dark' : 'light';
+  // Если нет сохраненной темы, по умолчанию возвращаем 'dark'
+  return 'dark';
 }
 
 export function ThemeProvider({ children }) {
@@ -59,6 +59,7 @@ export function ThemeProvider({ children }) {
     () => ({
       theme,
       toggleTheme,
+      isDarkMode: theme === 'dark', // Добавляем isDarkMode для удобства
     }),
     [theme, toggleTheme],
   );
@@ -73,4 +74,3 @@ export function useThemeContext() {
   }
   return ctx;
 }
-

@@ -55,6 +55,25 @@ export const getWeatherByCoords = async (req, res, next) => {
   }
 };
 
+// 👇 НОВЫЙ МЕТОД ДЛЯ ONE CALL API
+export const getOneCallData = async (req, res, next) => {
+  try {
+    const { lat, lon, units = 'metric' } = req.query;
+    const cacheKey = `onecall_${lat}_${lon}_${units}`;
+
+    let oneCallData = cache.get(cacheKey);
+
+    if (!oneCallData) {
+      oneCallData = await weatherService.getOneCallData(lat, lon, units);
+      cache.set(cacheKey, oneCallData, 600); // 10 минут
+    }
+
+    res.json(oneCallData);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const searchCities = async (req, res, next) => {
   try {
     const { q } = req.query;
@@ -85,4 +104,3 @@ export const getLocationByIp = async (req, res, next) => {
     next(error);
   }
 };
-
