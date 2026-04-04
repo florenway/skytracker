@@ -4,13 +4,16 @@ import App from './App.jsx';
 import './index.css';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 
-// Register service worker (PWA)
+// Регистрация Service Worker для PWA
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
-      // eslint-disable-next-line no-console
-      console.error('Service Worker registration failed:', error);
-    });
+    navigator.serviceWorker.register('/sw.js')
+      .then(registration => {
+        console.log('SW registered: ', registration);
+      })
+      .catch(error => {
+        console.log('SW registration failed: ', error);
+      });
   });
 }
 

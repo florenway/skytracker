@@ -4,6 +4,12 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   server: {
+    host: true, // Разрешает доступ по сети
+    port: 5173,
+    allowedHosts: [
+      'localhost',
+      '.serveousercontent.com', // Точка в начале означает "любой поддомен"
+    ],
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
