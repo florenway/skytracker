@@ -7,7 +7,6 @@ import Forecast from '../../components/Forecast/Forecast';
 import WeatherDetails from '../../components/WeatherDetails/WeatherDetails';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage';
-import ThemeToggle from '../../components/ThemeToggle/ThemeToggle';
 import useWeather from '../../hooks/useWeather';
 import useGeolocation from '../../hooks/useGeolocation';
 import { DEFAULT_CITY } from '../../utils/constants';
@@ -77,30 +76,9 @@ const Home = () => {
     setUnit((prev) => (prev === 'celsius' ? 'fahrenheit' : 'celsius'));
   };
 
-  const getBackgroundGradient = () => {
-    if (!weather) return 'bg-gradient-to-br from-blue-400 to-purple-600';
-
-    const weatherId = weather.weather.id;
-
-    if (weatherId >= 200 && weatherId < 300)
-      // Thunderstorm
-      return 'bg-gradient-to-br from-gray-900 to-purple-900';
-    if (weatherId >= 300 && weatherId < 600)
-      // Rain
-      return 'bg-gradient-to-br from-gray-700 to-blue-800';
-    if (weatherId >= 600 && weatherId < 700)
-      // Snow
-      return 'bg-gradient-to-br from-blue-200 to-gray-300';
-    if (weatherId >= 800 && weatherId < 900)
-      // Clear
-      return 'bg-gradient-to-br from-orange-400 to-blue-500';
-
-    return 'bg-gradient-to-br from-gray-400 to-gray-600';
-  };
-
   return (
     <motion.div
-      className={`min-h-screen transition-colors duration-1000 ${getBackgroundGradient()}`}
+      className="min-h-screen transition-colors duration-1000"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -123,11 +101,14 @@ const Home = () => {
             >
               °{unit === 'celsius' ? 'C' : 'F'}
             </button>
-            <ThemeToggle />
           </div>
         </div>
 
-        <SearchBar onSearch={handleSearch} onUseLocation={handleUseLocation} />
+        <SearchBar
+          onSearch={handleSearch}
+          onUseLocation={handleUseLocation}
+          currentCity={weather?.city || city}
+        />
 
         <AnimatePresence mode="wait">
           {loading ? (

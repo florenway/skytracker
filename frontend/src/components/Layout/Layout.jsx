@@ -1,20 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useTheme } from '../../hooks/useTheme';
 
 const Layout = ({ children }) => {
-  const { theme } = useTheme();
   const [clouds, setClouds] = useState([]);
 
   useEffect(() => {
-    // Create animated clouds
-    const newClouds = Array.from({ length: 5 }, (_, i) => ({
+    const newClouds = Array.from({ length: 14 }, (_, i) => ({
       id: i,
       left: `${Math.random() * 100}%`,
-      top: `${Math.random() * 30}%`,
-      delay: Math.random() * 20,
-      duration: 60 + Math.random() * 40,
-      opacity: 0.1 + Math.random() * 0.2,
+      top: `${Math.random() * 100}%`,
+      delay: Math.random() * 25,
+      duration: 45 + Math.random() * 55,
+      opacity: 0.08 + Math.random() * 0.18,
+      size: 56 + Math.random() * 80,
     }));
     setClouds(newClouds);
   }, []);
@@ -26,7 +24,7 @@ const Layout = ({ children }) => {
         {clouds.map((cloud) => (
           <motion.div
             key={cloud.id}
-            className="absolute text-9xl text-white/20"
+            className="absolute text-white/20"
             initial={{ x: -100, y: cloud.top, opacity: cloud.opacity }}
             animate={{ x: '100vw' }}
             transition={{
@@ -35,7 +33,7 @@ const Layout = ({ children }) => {
               repeat: Infinity,
               ease: 'linear',
             }}
-            style={{ left: cloud.left }}
+            style={{ left: cloud.left, fontSize: `${cloud.size}px` }}
           >
             ☁️
           </motion.div>

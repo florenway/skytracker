@@ -28,3 +28,9 @@ export async function getLocationByIp() {
   return api.get('/ip-location');
 }
 
+export async function getAirPollution(lat, lon) {
+  return api.get('/air-pollution', {
+    params: { lat, lon },
+  });
+}
+

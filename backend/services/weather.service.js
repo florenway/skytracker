@@ -101,11 +101,31 @@ class WeatherService {
     }
   }
 
+  async getAirPollution(lat, lon) {
+    try {
+      const response = await axios.get(`${BASE_URL}/air_pollution`, {
+        params: {
+          lat,
+          lon,
+          appid: API_KEY,
+        },
+      });
+
+      return this.formatAirPollution(response.data, lat, lon);
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
   formatCurrentWeather(data) {
     return {
       id: data.id,
       city: data.name,
       country: data.sys.country,
+      coord: {
+        lat: data.coord.lat,
+        lon: data.coord.lon,
+      },
       temperature: Math.round(data.main.temp),
       feelsLike: Math.round(data.main.feels_like),
       humidity: data.main.humidity,
@@ -130,9 +150,26 @@ class WeatherService {
   formatForecast(data) {
     const daily = [];
     const seen = new Set();
+    const hourly = [];
 
     data.list.forEach((item) => {
       const date = new Date(item.dt * 1000).toLocaleDateString();
+
+      hourly.push({
+        date: item.dt,
+        temp: Math.round(item.main.temp),
+        weather: {
+          main: item.weather[0].main,
+          description: item.weather[0].description,
+          icon: item.weather[0].icon,
+          id: item.weather[0].id,
+        },
+        humidity: item.main.humidity,
+        windSpeed: item.wind.speed,
+        clouds: item.clouds.all,
+        pop: item.pop ?? 0,
+        rain: item.rain?.['3h'] ?? 0,
+      });
 
       if (!seen.has(date)) {
         seen.add(date);
@@ -158,6 +195,27 @@ class WeatherService {
       city: data.city.name,
       country: data.city.country,
       daily: daily.slice(0, 5),
+      hourly,
+    };
+  }
+
+  formatAirPollution(data, lat, lon) {
+    const first = data?.list?.[0];
+    const components = first?.components || {};
+
+    return {
+      lat: Number(lat),
+      lon: Number(lon),
+      timestamp: first?.dt || null,
+      aqi: first?.main?.aqi || null,
+      components: {
+        pm2_5: components.pm2_5 ?? null,
+        pm10: components.pm10 ?? null,
+        no2: components.no2 ?? null,
+        so2: components.so2 ?? null,
+        o3: components.o3 ?? null,
+        co: components.co ?? null,
+      },
     };
   }
 

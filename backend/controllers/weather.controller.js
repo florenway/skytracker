@@ -86,3 +86,21 @@ export const getLocationByIp = async (req, res, next) => {
   }
 };
 
+export const getAirPollution = async (req, res, next) => {
+  try {
+    const { lat, lon } = req.query;
+    const cacheKey = `air_${lat}_${lon}`;
+
+    let airData = cache.get(cacheKey);
+
+    if (!airData) {
+      airData = await weatherService.getAirPollution(lat, lon);
+      cache.set(cacheKey, airData, 600);
+    }
+
+    res.json(airData);
+  } catch (error) {
+    next(error);
+  }
+};
+

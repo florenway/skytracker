@@ -6,6 +6,7 @@ import {
   getWeatherByCoords,
   searchCities,
   getLocationByIp,
+  getAirPollution,
 } from '../controllers/weather.controller.js';
 
 const router = express.Router();
@@ -47,6 +48,16 @@ router.get(
 );
 
 router.get('/ip-location', getLocationByIp);
+
+router.get(
+  '/air-pollution',
+  [
+    query('lat').isFloat({ min: -90, max: 90 }),
+    query('lon').isFloat({ min: -180, max: 180 }),
+    validate,
+  ],
+  getAirPollution,
+);
 
 export default router;
 
